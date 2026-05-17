@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelBot – Automatización Turística</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+  :root {
+    --green-wa: #25D366;
+    --green-dark: #128C7E;
+    --teal: #0ABFBC;
+    --coral: #FF6B6B;
+    --gold: #FFD166;
+    --navy: #0A1628;
+    --bubble-out: #DCF8C6;
+    --bubble-in: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    min-height: 100dvh;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── BACKGROUND ─── */
+  .bg {
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, #0A1628 0%, #0d2240 50%, #0a2e1f 100%);
+    z-index: 0;
+  }
+  .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.2; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.4); }
+  }
+
+  /* ─── SCENES ─── */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    padding: clamp(16px, 4vw, 40px);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes featPop {
+    from { opacity: 0; transform: translateY(20px) scale(0.9); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes fadeScene {
+    0%   { opacity: 0; }
+    8%   { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* ══════════════════════════════════════
+     SCENE 1 — INTRO
+  ══════════════════════════════════════ */
+  #s1 {
+    background: linear-gradient(160deg, rgba(10,30,50,0.95) 0%, rgba(10,46,31,0.95) 100%);
+    gap: clamp(8px, 2vw, 20px);
+    animation: fadeScene 5s ease forwards;
+  }
+
+  .palm {
+    font-size: clamp(48px, 12vw, 80px);
+    display: inline-block;
+    filter: drop-shadow(0 0 20px rgba(37,211,102,0.4));
+    animation: palmSway 3s ease-in-out infinite, slideUp 1s 0.2s both;
+    margin-bottom: clamp(4px, 1vw, 12px);
+  }
+  @keyframes palmSway {
+    0%,100% { transform: rotate(-5deg); }
+    50%      { transform: rotate(5deg); }
+  }
+
+  .intro-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 5.5vw, 48px);
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.1;
+    animation: slideUp 1s 0.5s both;
+  }
+  .intro-title span { color: var(--green-wa); }
+
+  .intro-sub {
+    font-size: clamp(10px, 2.2vw, 16px);
+    color: rgba(255,255,255,0.6);
+    margin-top: clamp(4px, 1vw, 10px);
+    letter-spacing: clamp(1px, 0.4vw, 3px);
+    text-transform: uppercase;
+    text-align: center;
+    animation: slideUp 1s 1s both;
+  }
+
+  /* ══════════════════════════════════════
+     SCENE 2 — PROBLEMA
+  ══════════════════════════════════════ */
+  #s2 {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: clamp(20px, 5vw, 60px);
+    background: linear-gradient(160deg, rgba(10,22,40,0.97) 0%, rgba(20,10,30,0.97) 100%);
+    animation: fadeScene 5s ease forwards;
+    animation-delay: 5s;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .clock-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.5vw, 12px);
+  }
+  .clock {
+    width: clamp(70px, 15vw, 100px);
+    height: clamp(70px, 15vw, 100px);
+    border: 3px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    animation: clockGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes clockGlow {
+    from { box-shadow: 0 0 10px rgba(255,100,100,0.2); }
+    to   { box-shadow: 0 0 30px rgba(255,100,100,0.6); }
+  }
+  .hand { position: absolute; left: 50%; bottom: 50%; transform-origin: bottom center; background: #fff; border-radius: 2px; }
+  .hour-hand { width: 3px; height: 28%; margin-left: -1.5px; animation: rotateHour 10s linear infinite; }
+  .min-hand  { width: 2px; height: 36%; margin-left: -1px;   animation: rotateMin 1.2s linear infinite; }
+  @keyframes rotateHour { to { transform: rotate(360deg); } }
+  @keyframes rotateMin  { to { transform: rotate(360deg); } }
+  .clock-dot { width: 7px; height: 7px; background: var(--coral); border-radius: 50%; position: absolute; top:50%; left:50%; transform: translate(-50%,-50%); }
+
+  .sleeping { font-size: clamp(14px, 3.5vw, 22px); text-align: center; animation: float 3s ease-in-out infinite; }
+  .zzz { display: block; color: rgba(255,255,255,0.4); font-size: clamp(10px, 2vw, 13px); margin-top: 4px; letter-spacing: 4px; }
+  .no-reply { font-size: clamp(10px, 2vw, 13px); color: var(--coral); text-align: center; margin-top: 4px; animation: blink 1s infinite; }
+
+  .msgs-wrap {
+    display: flex; flex-direction: column; gap: clamp(6px, 1.5vw, 12px);
+    animation: slideLeft 1s 5.5s both;
+  }
+  @keyframes slideLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .wa-msg {
+    background: rgba(37,211,102,0.1);
+    border: 1px solid rgba(37,211,102,0.3);
+    border-radius: 12px 12px 2px 12px;
+    padding: clamp(7px, 1.5vw, 10px) clamp(10px, 2vw, 16px);
+    font-size: clamp(11px, 2.5vw, 14px);
+    color: rgba(255,255,255,0.85);
+    opacity: 0;
+    animation: msgPop 0.4s ease both;
+  }
+  .wa-msg:nth-child(1) { animation-delay: 6s; }
+  .wa-msg:nth-child(2) { animation-delay: 6.5s; }
+  .wa-msg:nth-child(3) { animation-delay: 7s; }
+  @keyframes msgPop {
+    from { opacity: 0; transform: scale(0.8) translateX(20px); }
+    to   { opacity: 1; transform: scale(1) translateX(0); }
+  }
+
+  /* ══════════════════════════════════════
+     SCENE 3 — BOT
+  ══════════════════════════════════════ */
+  #s3 {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: clamp(20px, 5vw, 50px);
+    background: linear-gradient(160deg, rgba(10,22,40,0.97) 0%, rgba(10,46,31,0.97) 100%);
+    animation: fadeScene 10s ease forwards;
+    animation-delay: 10s;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* WhatsApp badge */
+  .wa-badge { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2vw, 14px); }
+  .wa-icon-big {
+    width: clamp(60px, 14vw, 90px); height: clamp(60px, 14vw, 90px);
+    background: var(--green-wa); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    animation: waPulse 2s ease-in-out infinite;
+    box-shadow: 0 0 0 0 rgba(37,211,102,0.4);
+  }
+  @keyframes waPulse {
+    0%  { box-shadow: 0 0 0 0   rgba(37,211,102,0.4); }
+    70% { box-shadow: 0 0 0 20px rgba(37,211,102,0);  }
+    100%{ box-shadow: 0 0 0 0   rgba(37,211,102,0);  }
+  }
+  .wa-icon-big svg { width: 55%; height: 55%; }
+  .badge-label {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(15px, 3.5vw, 22px); font-weight: 800;
+    text-align: center; line-height: 1.2;
+  }
+  .badge-label span { color: var(--green-wa); display: block; }
+  .hours-pill {
+    background: rgba(37,211,102,0.15);
+    border: 1px solid var(--green-wa);
+    border-radius: 20px;
+    padding: clamp(3px, 0.6vw, 5px) clamp(12px, 2.5vw, 18px);
+    font-size: clamp(10px, 2vw, 13px);
+    color: var(--green-wa); letter-spacing: 1px;
+    animation: breathe 2s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* Phone mockup */
+  .phone-mockup {
+    width: clamp(130px, 28vw, 170px);
+    height: clamp(240px, 50vw, 310px);
+    background: #111;
+    border-radius: 28px;
+    border: 3px solid rgba(255,255,255,0.15);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+    flex-shrink: 0;
+    display: flex; flex-direction: column;
+  }
+  .phone-notch { width: 55px; height: 16px; background: #000; border-radius: 0 0 12px 12px; margin: 0 auto; }
+  .phone-header { background: var(--green-dark); padding: 6px 10px; display: flex; align-items: center; gap: 6px; }
+  .avatar-bot { width: 24px; height: 24px; background: var(--green-wa); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink:0; }
+  .bot-name   { font-size: 10px; font-weight: 600; }
+  .bot-status { font-size: 8px; color: rgba(255,255,255,0.7); display: block; }
+
+  .phone-chat {
+    background: #e5ddd5 url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c5b8a8' fill-opacity='0.3'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+    flex: 1; padding: 8px 6px;
+    display: flex; flex-direction: column; gap: 5px; overflow: hidden;
+  }
+  .bubble { max-width: 82%; padding: 5px 8px; border-radius: 7px; font-size: clamp(8px, 1.8vw, 11px); line-height: 1.4; color: #333; opacity: 0; animation: bubbleIn 0.4s ease forwards; }
+  .bubble.in  { background: var(--bubble-in);  align-self: flex-start; border-radius: 0 7px 7px 7px; }
+  .bubble.out { background: var(--bubble-out); align-self: flex-end;   border-radius: 7px 0 7px 7px; }
+  @keyframes bubbleIn { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
+  .b1{animation-delay:10.5s} .b2{animation-delay:11.5s} .b3{animation-delay:12.5s} .b4{animation-delay:13.5s} .b5{animation-delay:14.5s}
+
+  .typing-indicator {
+    background: var(--bubble-in); border-radius: 0 7px 7px 7px;
+    padding: 5px 10px; align-self: flex-start;
+    display: flex; gap: 3px; align-items: center;
+    opacity: 0;
+    animation: bubbleIn 0.4s 11s ease forwards, disappear 0.2s 11.4s ease forwards;
+  }
+  .typing-dot { width: 5px; height: 5px; border-radius: 50%; background: #999; }
+  .typing-dot:nth-child(1){animation:typeDot 1s 11s infinite}
+  .typing-dot:nth-child(2){animation:typeDot 1s 11.2s infinite}
+  .typing-dot:nth-child(3){animation:typeDot 1s 11.4s infinite}
+  @keyframes typeDot { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+  @keyframes disappear { to{opacity:0;height:0;padding:0} }
+
+  /* ══════════════════════════════════════
+     SCENE 4 — FEATURES
+  ══════════════════════════════════════ */
+  #s4 {
+    gap: clamp(14px, 3vw, 24px);
+    background: linear-gradient(160deg, rgba(10,22,40,0.97) 0%, rgba(5,20,35,0.97) 100%);
+    animation: fadeScene 10s ease forwards;
+    animation-delay: 20s;
+  }
+
+  .s4-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(16px, 3.8vw, 26px); font-weight: 800;
+    text-align: center;
+    animation: slideUp 0.8s 20.3s both;
+  }
+  .s4-title span { color: var(--gold); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(10px, 2.5vw, 16px);
+    width: 100%; max-width: 680px;
+  }
+  /* On wider screens, show 4 columns */
+  @media (min-width: 560px) {
+    .features-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .feat-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: clamp(12px, 2.5vw, 18px);
+    padding: clamp(12px, 2.5vw, 18px) clamp(8px, 1.5vw, 12px);
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: clamp(5px, 1vw, 8px);
+    opacity: 0; animation: featPop 0.6s ease forwards;
+  }
+  .feat-card:nth-child(1){animation-delay:20.8s; border-color:rgba(11,191,188,0.3)}
+  .feat-card:nth-child(2){animation-delay:21.6s; border-color:rgba(255,209,102,0.3)}
+  .feat-card:nth-child(3){animation-delay:22.4s; border-color:rgba(37,211,102,0.3)}
+  .feat-card:nth-child(4){animation-delay:23.2s; border-color:rgba(255,107,107,0.3)}
+
+  .feat-icon { font-size: clamp(26px, 6vw, 38px); animation: iconFloat 3s ease-in-out infinite; }
+  .feat-card:nth-child(2) .feat-icon{animation-delay:0.5s}
+  .feat-card:nth-child(3) .feat-icon{animation-delay:1s}
+  .feat-card:nth-child(4) .feat-icon{animation-delay:1.5s}
+  @keyframes iconFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+  .feat-label { font-size: clamp(10px, 2.2vw, 13px); font-weight: 600; color: rgba(255,255,255,0.9); line-height: 1.2; }
+  .feat-desc  { font-size: clamp(9px, 1.8vw, 11px); color: rgba(255,255,255,0.45); line-height: 1.4; }
+
+  /* ══════════════════════════════════════
+     SCENE 5 — ESCALADA
+  ══════════════════════════════════════ */
+  #s5 {
+    gap: clamp(14px, 3vw, 24px);
+    background: linear-gradient(160deg, rgba(10,22,40,0.97) 0%, rgba(10,30,46,0.97) 100%);
+    animation: fadeScene 7s ease forwards;
+    animation-delay: 30s;
+  }
+
+  .s5-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(15px, 3.5vw, 22px); font-weight: 800;
+    text-align: center; line-height: 1.3;
+    animation: slideUp 0.8s 30.3s both;
+  }
+  .s5-title span { color: var(--teal); }
+
+  .escalation-flow {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center; justify-content: center;
+    gap: clamp(8px, 2vw, 16px);
+  }
+
+  .flow-node { display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.2vw, 10px); opacity: 0; }
+  .fn1{animation:fadeIn 0.6s 30.8s ease forwards}
+  .fn2{animation:fadeIn 0.6s 31.8s ease forwards}
+  .fn3{animation:fadeIn 0.6s 32.8s ease forwards}
+  .fn4{animation:fadeIn 0.6s 33.8s ease forwards}
+
+  .node-icon {
+    width: clamp(50px, 11vw, 68px); height: clamp(50px, 11vw, 68px);
+    border-radius: clamp(12px, 2.5vw, 20px);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(20px, 5vw, 28px);
+    position: relative;
+  }
+  .node-icon.bot-node   { background:rgba(37,211,102,0.15); border:2px solid var(--green-wa); animation:nodeGlow 2s 31s ease-in-out infinite alternate; }
+  .node-icon.alert-node { background:rgba(255,209,102,0.15); border:2px solid var(--gold); }
+  .node-icon.human-node { background:rgba(11,191,188,0.15);  border:2px solid var(--teal); }
+  @keyframes nodeGlow {
+    from{box-shadow:0 0 10px rgba(37,211,102,0.2)}
+    to  {box-shadow:0 0 25px rgba(37,211,102,0.6)}
+  }
+  .node-label { font-size: clamp(9px, 1.8vw, 11px); color: rgba(255,255,255,0.7); text-align: center; max-width: clamp(64px,14vw,84px); line-height: 1.3; }
+
+  .flow-arrow { font-size: clamp(16px, 4vw, 24px); color: rgba(255,255,255,0.3); opacity:0; animation:fadeIn 0.4s 31.3s ease forwards; }
+  .flow-arrow:last-of-type{animation-delay:32.3s}
+
+  .complex-tag {
+    position:absolute; top:-8px; right:-8px;
+    background:var(--coral); color:#fff; font-size:clamp(6px,1.4vw,8px); font-weight:700;
+    padding:2px 5px; border-radius:6px; white-space:nowrap;
+    opacity:0; animation:tagPop 0.4s 31.5s both;
+  }
+  @keyframes tagPop { from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }
+  .check-badge {
+    position:absolute; bottom:-6px; right:-6px;
+    background:var(--green-wa); color:#fff;
+    width:20px; height:20px; border-radius:50%; font-size:11px;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; animation:fadeIn 0.4s 33.8s ease forwards;
+  }
+
+  .s5-note {
+    margin-top: clamp(6px,1.5vw,12px);
+    background:rgba(11,191,188,0.08); border:1px solid rgba(11,191,188,0.2);
+    border-radius:12px; padding: clamp(8px,1.8vw,12px) clamp(14px,3vw,22px);
+    font-size:clamp(10px,2vw,13px); color:rgba(255,255,255,0.6);
+    text-align:center; max-width:520px;
+    opacity:0; animation:slideUp 0.6s 34.5s ease forwards;
+  }
+  .s5-note strong{color:var(--teal)}
+
+  /* ══════════════════════════════════════
+     SCENE 6 — CIERRE
+  ══════════════════════════════════════ */
+  #s6 {
+    gap: clamp(14px, 3vw, 24px);
+    background: linear-gradient(160deg, rgba(10,46,31,0.98) 0%, rgba(10,22,40,0.98) 100%);
+    animation: fadeScene 5s ease forwards;
+    animation-delay: 37s;
+  }
+
+  .close-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(20px, 5vw, 34px); font-weight: 800;
+    text-align: center; line-height: 1.2;
+    animation: slideUp 0.8s 37.3s both;
+  }
+  .close-title span { color: var(--green-wa); }
+
+  .stats-row { display: flex; flex-wrap: wrap; gap: clamp(10px, 2.5vw, 20px); justify-content: center; }
+  .stat-box {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1);
+    border-radius:clamp(12px,2.5vw,18px);
+    padding: clamp(12px,2.5vw,18px) clamp(18px,4vw,28px);
+    text-align:center; min-width: clamp(80px, 18vw, 110px);
+    opacity:0; animation:featPop 0.6s ease forwards;
+  }
+  .stat-box:nth-child(1){animation-delay:37.8s; border-color:rgba(37,211,102,0.3)}
+  .stat-box:nth-child(2){animation-delay:38.3s; border-color:rgba(255,209,102,0.3)}
+  .stat-box:nth-child(3){animation-delay:38.8s; border-color:rgba(11,191,188,0.3)}
+  .stat-num {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(24px,6vw,38px); font-weight:800; line-height:1;
+  }
+  .stat-box:nth-child(1) .stat-num{color:var(--green-wa)}
+  .stat-box:nth-child(2) .stat-num{color:var(--gold)}
+  .stat-box:nth-child(3) .stat-num{color:var(--teal)}
+  .stat-label{font-size:clamp(9px,1.8vw,12px); color:rgba(255,255,255,0.5); margin-top:5px}
+
+  .cta-btn {
+    display:flex; align-items:center; gap:10px;
+    background:var(--green-wa); color:#fff;
+    font-family:'Syne',sans-serif;
+    font-size:clamp(12px,2.8vw,16px); font-weight:700;
+    padding: clamp(10px,2vw,14px) clamp(20px,4vw,30px);
+    border-radius:50px; white-space:nowrap;
+    opacity:0; animation:featPop 0.6s 39.5s ease forwards;
+    box-shadow:0 0 30px rgba(37,211,102,0.4);
+  }
+  .cta-btn svg{width:clamp(18px,4vw,24px); height:clamp(18px,4vw,24px); flex-shrink:0}
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    position:fixed; bottom:0; left:0; height:3px;
+    background:var(--green-wa); z-index:100;
+    animation:progress 40s linear forwards;
+    box-shadow:0 0 8px var(--green-wa);
+  }
+  @keyframes progress { from{width:0} to{width:100%} }
+
+  /* ══════════════════════════════════════
+     MOBILE-SPECIFIC TWEAKS (≤ 480px)
+  ══════════════════════════════════════ */
+  @media (max-width: 480px) {
+    /* Scene 2: stack vertically on very small screens */
+    #s2 { flex-direction: column; gap: 20px; }
+
+    /* Scene 3: stack phone below badge */
+    #s3 { flex-direction: column; gap: 16px; }
+    .phone-mockup { width: 150px; height: 260px; }
+
+    /* Scene 5: make arrow smaller so flow fits */
+    .flow-arrow { font-size: 13px; }
+    .node-label { max-width: 58px; font-size: 9px; }
+    .escalation-flow { gap: 6px; }
+  }
+
+  /* ══════════════════════════════════════
+     TABLET / LANDSCAPE PHONE (481–768px)
+  ══════════════════════════════════════ */
+  @media (min-width: 481px) and (max-width: 768px) {
+    #s3 { flex-direction: row; }
+  }
+
+  /* ══════════════════════════════════════
+     DESKTOP (≥ 769px) — original layout
+  ══════════════════════════════════════ */
+  @media (min-width: 769px) {
+    #s2 { flex-direction: row; }
+    #s3 { flex-direction: row; }
+    .features-grid { grid-template-columns: repeat(4, 1fr); }
+    .escalation-flow { flex-wrap: nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="stars" id="stars"></div>
+<div class="progress-bar"></div>
+
+<!-- SCENE 1: INTRO -->
+<div class="scene" id="s1">
+  <div class="palm">🌴</div>
+  <h1 class="intro-title">Tu agencia de viajes,<br><span>siempre disponible</span></h1>
+  <p class="intro-sub">Automatización inteligente para turismo</p>
+</div>
+
+<!-- SCENE 2: PROBLEMA -->
+<div class="scene" id="s2">
+  <div class="clock-wrap">
+    <div class="clock">
+      <div class="hand hour-hand"></div>
+      <div class="hand min-hand"></div>
+      <div class="clock-dot"></div>
+    </div>
+    <div class="sleeping">😴 Agente dormido<br><span class="zzz">z z z</span></div>
+    <div class="no-reply">⚠ Sin respuesta</div>
+  </div>
+  <div class="msgs-wrap">
+    <div class="wa-msg">✈️ ¿Tienen paquetes para Cancún?</div>
+    <div class="wa-msg">🏨 ¿Cuánto cuesta el hotel?</div>
+    <div class="wa-msg">📅 ¿Hay disponibilidad en julio?</div>
+  </div>
+</div>
+
+<!-- SCENE 3: BOT -->
+<div class="scene" id="s3">
+  <div class="wa-badge">
+    <div class="wa-icon-big">
+      <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+    </div>
+    <div class="badge-label">Bot de WhatsApp<span>24 / 7</span></div>
+    <div class="hours-pill">🟢 ACTIVO AHORA</div>
+  </div>
+
+  <div class="phone-mockup">
+    <div class="phone-notch"></div>
+    <div class="phone-header">
+      <div class="avatar-bot">🤖</div>
+      <div>
+        <div class="bot-name">TravelBot</div>
+        <span class="bot-status">en línea</span>
+      </div>
+    </div>
+    <div class="phone-chat">
+      <div class="bubble in b1">✈️ ¿Tienen paquetes para Cancún?</div>
+      <div class="typing-indicator">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+      <div class="bubble out b2">¡Hola! 😊 Sí, tenemos paquetes desde $899. ¿Para cuántas personas?</div>
+      <div class="bubble in b3">Somos 2 adultos, julio</div>
+      <div class="bubble out b4">Perfecto 🌴 Tengo disponibilidad del 5 al 15 de julio. ¿Te envío detalles?</div>
+      <div class="bubble in b5">Sí, por favor ✅</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 4: FEATURES -->
+<div class="scene" id="s4">
+  <h2 class="s4-title">¿Qué puede hacer tu <span>bot turístico</span>?</h2>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🗺️</div>
+      <div class="feat-label">Destinos & Paquetes</div>
+      <div class="feat-desc">Comparte información, fotos e itinerarios al instante</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💰</div>
+      <div class="feat-label">Precios & Cotizaciones</div>
+      <div class="feat-desc">Calcula tarifas y envía presupuestos personalizados</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📅</div>
+      <div class="feat-label">Disponibilidad</div>
+      <div class="feat-desc">Consulta fechas disponibles en tiempo real</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">✈️</div>
+      <div class="feat-label">Reservas & Pagos</div>
+      <div class="feat-desc">Inicia reservas y guía al cliente al pago</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 5: ESCALADA -->
+<div class="scene" id="s5">
+  <h2 class="s5-title">Cuando es necesario,<br><span>un humano toma el control</span></h2>
+  <div class="escalation-flow">
+    <div class="flow-node fn1">
+      <div class="node-icon bot-node">🤖</div>
+      <div class="node-label">Bot responde automáticamente</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node fn2">
+      <div class="node-icon alert-node">⚠️<div class="complex-tag">CASO ESPECIAL</div></div>
+      <div class="node-label">Detecta consulta compleja</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node fn3">
+      <div class="node-icon" style="background:rgba(255,107,107,0.15);border:2px solid var(--coral)">🔔</div>
+      <div class="node-label">Alerta al agente humano</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node fn4">
+      <div class="node-icon human-node">👨‍💼<div class="check-badge">✓</div></div>
+      <div class="node-label">Agente retoma la conversación</div>
+    </div>
+  </div>
+  <div class="s5-note">
+    Ejemplo: pagos especiales, grupos grandes, reclamos → el bot <strong>avisa de inmediato</strong> a tu equipo
+  </div>
+</div>
+
+<!-- SCENE 6: CIERRE -->
+<div class="scene" id="s6">
+  <h2 class="close-title">Más ventas.<br>Menos esfuerzo. <span>Siempre activo.</span></h2>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num">24/7</div><div class="stat-label">Atención continua</div></div>
+    <div class="stat-box"><div class="stat-num">80%</div><div class="stat-label">Consultas resueltas</div></div>
+    <div class="stat-box"><div class="stat-num">3x</div><div class="stat-label">Más conversiones</div></div>
+  </div>
+  <div class="cta-btn">
+    <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    Automatiza tu agencia hoy
+  </div>
+</div>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    starsEl.appendChild(s);
+  }
+</script>
+</body>
+</html>
